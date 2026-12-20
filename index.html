@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인철 홈페이지</title>
+<!--
+  인철 홈페이지 v2 · 2026-12-20 · 마법 데모와 같은 순서로 구성
+  입장(ENTER) → 전체 화면 슬라이드(제목 · 1/N · PREV/NEXT) → 상단 고정 메뉴
+  → 소식 → 하는 일 → 전체 폭 그림 띠 → ABOUT 세 가지 카드 → 걸어온 길 → 그림 띠 → 위치·연락 → 푸터 메뉴
+  ★ 바꿀 곳: ① 아래 스크립트의 SLIDES(슬라이드 제목) ② MAIL_TO(메일) ③ "준비 중" 글 ④ 사진은 img 폴더의 파일을 바꾸면 됩니다
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1a1a1a;--paper:#fff;--soft:#f3f1ec;--sub:#57524a;--line:#dedad1;--acc:#2f5d50;--cond:'Oswald','Arial Narrow',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.85 'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+button{font:inherit}
+
+/* 사진 */
+.ph{background-size:cover;background-position:center}
+#intro.ph{background-image:url('https://images.unsplash.com/photo-1656403002413-2ac6137237d6?w=1600&q=70&auto=format&fit=crop')}
+.ps1{background-image:url('https://images.unsplash.com/photo-1583845112239-97ef1341b271?w=1600&q=70&auto=format&fit=crop')}.ps2{background-image:url('https://images.unsplash.com/photo-1650476524564-f94dc9669067?w=1600&q=70&auto=format&fit=crop')}.ps3{background-image:url('https://images.unsplash.com/photo-1603112089080-3ef8f7bb9dcf?w=1600&q=70&auto=format&fit=crop')}.ps4{background-image:url('https://images.unsplash.com/photo-1577140917170-285929fb55b7?w=1600&q=70&auto=format&fit=crop')}
+.pw1{background-image:url('img/project1.webp')}.pw2{background-image:url('https://images.unsplash.com/photo-1622880355742-af182a61b362?w=1600&q=70&auto=format&fit=crop')}.pw3{background-image:url('https://images.unsplash.com/photo-1656870916547-9e6a8a17f6e7?w=1600&q=70&auto=format&fit=crop')}
+.pst{background-image:url('https://images.unsplash.com/photo-1463082459669-fd1ca1692fea?w=1600&q=70&auto=format&fit=crop')}.plo{background-image:url('https://images.unsplash.com/photo-1685022515813-c42e8348639b?w=1600&q=70&auto=format&fit=crop')}.pmap{background-image:url('https://images.unsplash.com/photo-1745794621090-d856c53b0cc2?w=1600&q=70&auto=format&fit=crop')}
+
+/* 입장 화면 */
+#intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;transition:opacity .7s,visibility .7s}
+#intro:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.35)}
+#intro>*{position:relative}
+#intro .mk{font-family:var(--cond);font-weight:700;font-size:min(15vw,104px);letter-spacing:.08em;line-height:1.1}
+#intro .ko{font-size:18px;margin-top:10px;letter-spacing:.2em}
+#intro button{margin-top:26px;background:none;border:0;color:#fff;font-family:var(--cond);font-size:22px;letter-spacing:.3em;cursor:pointer;border-bottom:2px solid #fff;padding:4px 2px;min-height:44px}
+#intro p{position:absolute;bottom:26px;left:0;right:0;font-size:14px;margin:0;padding:0 18px}
+#intro.off{opacity:0;visibility:hidden}
+
+/* 상단 고정 메뉴 */
+header{position:fixed;top:0;left:0;right:0;z-index:50;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;color:#fff;transition:background .3s,color .3s}
+header.solid{background:rgba(255,255,255,.96);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.logo{font-family:var(--cond);font-weight:600;font-size:24px;letter-spacing:.14em;text-decoration:none}
+nav{display:flex;gap:24px;font-family:var(--cond);font-size:14px;letter-spacing:.12em}
+nav a{text-decoration:none;padding:6px 0}
+nav a:hover{opacity:.7}
+.burger{display:none;background:none;border:0;color:inherit;font-size:26px;cursor:pointer;width:44px;height:44px}
+
+/* 슬라이드 */
+.hero{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:#222}
+.slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;position:relative;display:flex;align-items:flex-end;padding:0 6vw 110px;color:#fff}
+.slide:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.5),transparent 55%)}
+.slide div{position:relative}
+.slide h2{font-family:var(--cond);font-weight:600;font-size:clamp(38px,7vw,84px);letter-spacing:.06em;line-height:1.05;margin:0}
+.slide small{font-size:15px;opacity:.9}
+.ctrl{position:absolute;right:6vw;bottom:44px;display:flex;align-items:center;gap:18px;color:#fff;font-family:var(--cond);letter-spacing:.2em}
+.ctrl button{background:none;border:0;color:#fff;cursor:pointer;letter-spacing:.2em;min-height:44px;padding:0 6px;font-family:var(--cond)}
+
+/* 섹션 */
+section{padding:96px 0;border-top:1px solid var(--line)}
+.in{max-width:1120px;margin:0 auto;padding:0 24px}
+.tag{font-family:var(--cond);font-size:15px;letter-spacing:.24em;color:var(--acc)}
+h3{font-size:clamp(26px,3.6vw,38px);line-height:1.3;margin:8px 0 16px}
+.lead{color:var(--sub);max-width:680px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.grid a{display:flex;align-items:flex-end;aspect-ratio:4/3;border-radius:12px;padding:18px;text-decoration:none;color:#fff;font-family:var(--cond);font-size:22px;letter-spacing:.1em;position:relative;overflow:hidden}
+.grid a:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.5),transparent 60%)}
+.grid a span{position:relative}
+.grid em{display:block;font:14px 'Noto Sans KR',sans-serif;letter-spacing:0;font-style:normal;opacity:.9}
+.note{font-size:13px;color:var(--sub);margin-top:22px}
+
+/* 전체 폭 그림 띠 */
+.band{height:70vh;min-height:380px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;position:relative}
+.band:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.band>div{position:relative}
+.band .t{font-family:var(--cond);font-weight:600;font-size:clamp(44px,8vw,96px);letter-spacing:.14em;line-height:1}
+.band p{margin:10px 0 22px}
+.read{display:inline-block;font-family:var(--cond);letter-spacing:.3em;border:1.5px solid currentColor;padding:10px 30px;text-decoration:none;min-height:44px}
+.read:hover{background:#fff;color:var(--ink)}
+
+/* 카드 */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
+.card{background:var(--soft);border-radius:14px;padding:26px 22px}
+.card b{font-family:var(--cond);letter-spacing:.12em;font-size:17px;color:var(--acc)}
+.card p{margin:10px 0 12px;color:var(--sub);font-size:15px}
+.card em{font-size:13px;font-style:normal;color:var(--sub)}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.pics img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
+.pics.wide img{aspect-ratio:4/3}
+
+/* 걸어온 길 */
+.steps{margin:34px 0 0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+.steps b{font-family:var(--cond);font-size:20px;color:var(--acc)}
+
+/* 위치·연락 */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:30px}
+.map{aspect-ratio:4/3;border-radius:14px}
+dl{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px 16px;margin:0}
+dt{color:var(--sub)}dd{margin:0;overflow-wrap:anywhere}
+.btn{display:inline-flex;align-items:center;margin-top:24px;background:var(--acc);color:#fff;text-decoration:none;padding:12px 26px;border-radius:999px;font-weight:700}
+
+footer{background:var(--ink);color:#bdb8ae;padding:56px 0 30px}
+footer nav{flex-wrap:wrap;margin-bottom:28px}
+footer .logo{color:#fff;display:inline-block;margin-bottom:18px}
+footer small{display:block;color:#8a857b}
+
+@media (max-width:820px){
+  nav.top{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:0;background:#fff;color:var(--ink);padding:8px 28px 18px;box-shadow:0 8px 16px rgba(0,0,0,.08)}
+  nav.top.open{display:flex}
+  nav.top a{padding:12px 0;border-bottom:1px solid var(--line)}
+  .burger{display:block}
+  .grid,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .steps li{grid-template-columns:minmax(0,1fr);gap:2px}
+  section{padding:72px 0}
+}
+@media (max-width:520px){.grid,.cards{grid-template-columns:minmax(0,1fr)}header{padding:0 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#intro,header{transition:none}}
+</style>
+</head>
+<body>
+
+<div id="intro" class="g1 ph">
+  <div class="mk">황가네 공방</div>
+  <div class="ko">Hwang's Wood WORKSHOP</div>
+  <button id="enter">ENTER</button>
+  <p>Hwang's Wood furniture is made right here in our workroom in Dongtan, Korea. · 황가네 공방은 동탄의 작은 작업실에서 한 점씩 만듭니다.</p>
+</div>
+
+<header id="hd">
+  <a class="logo" href="#top">Hwang's Wood</a>
+  <nav class="top" id="nav" aria-label="주 메뉴">
+    <a href="#news">NEWS</a>
+    <a href="#work">WORK</a>
+    <a href="#about">ABOUT</a>
+    <a href="#history">HISTORY</a>
+    <a href="#location">LOCATION</a>
+    <a href="#contact">CONTACT</a>
+  </nav>
+  <button class="burger" id="burger" aria-label="메뉴 열기" aria-expanded="false">☰</button>
+</header>
+
+<main id="top">
+  <!-- 전체 화면 슬라이드 -->
+  <div class="hero">
+    <div class="slides" id="slides" tabindex="0" aria-label="슬라이드"></div>
+    <div class="ctrl"><button id="prev">PREV</button><span><b id="cur">1</b> / <span id="tot">1</span></span><button id="next">NEXT</button></div>
+  </div>
+
+  <section id="news"><div class="in">
+    <div class="tag">NEWS</div>
+    <h3>인철 홈페이지 소식</h3>
+    <p class="lead">홈페이지를 처음 열었습니다. 새로 시작한 일과 소식은 이곳에 차례로 올립니다.</p>
+  </div></section>
+
+  <section id="work"><div class="in">
+    <div class="tag">WORK</div>
+    <h3>하는 일</h3>
+    <p class="lead">지금 하고 있는 일과 앞으로 채워 갈 일입니다.</p>
+    <div class="grid">
+      <a href="#contact" class="ph pw1"><span>PROJECT<em>원목 테이블</em></span></a>
+      <a href="#contact" class="ph pw2"><span>STUDY<em>배우는 과정</em></span></a>
+      <a href="#contact" class="ph pw3"><span>SHARE<em>나누는 것 · 준비 중</em></span></a>
+    </div>
+    <p class="note">※ PROJECT 사진은 인철 공방 사진입니다. 나머지는 마법 데모와 같은 Unsplash 무료 사진(참고용)이며, 내 사진을 주시면 바꿉니다.</p>
+  </div></section>
+
+  <div class="band ph pst">
+    <div><div class="t">STORY</div><p>걸어온 이야기 · 준비 중</p><a class="read" href="#history">READ</a></div>
+  </div>
+
+  <section id="about"><div class="in">
+    <div class="tag">ABOUT Hwang's Wood</div>
+    <h3>배우고, 만들고, 나누는 사람.</h3>
+    <p class="lead">황인철입니다. 이 홈페이지에 하는 일과 배운 것을 기록으로 남기려 합니다. 세 가지를 약속으로 둡니다.</p>
+    <div class="cards">
+      <div class="card"><b>01 · LEARN 배움</b><div class="pics"><img src="img/learn1.webp" alt="작업장에서 샌더로 나무판을 다듬는 황인철" loading="lazy"><img src="img/learn2.webp" alt="직접 만든 원목 선반을 들고 선 황인철" loading="lazy"></div><p>배우는 중임을 그대로 말합니다. 새로 배운 것을 이곳에 적어 갑니다.</p><em>준비 중</em></div>
+      <div class="card"><b>02 · MAKE 만듦</b><div class="pics wide"><img src="img/make1.webp" alt="원목 격자 선반" loading="lazy"><img src="img/make2.webp" alt="월넛 원목 테이블" loading="lazy"><img src="img/make3.webp" alt="오크 테이블과 의자" loading="lazy"><img src="img/make4.webp" alt="원목 서랍장" loading="lazy"></div><p>한 가지씩 끝까지 만들고, 그 과정을 숨기지 않고 남깁니다.</p><em>한 걸음씩</em></div>
+      <div class="card"><b>03 · SHARE 나눔</b><p>배운 것을 이웃과 나누는 자리를 천천히 열어 갈 계획입니다.</p><em>준비 중</em></div>
+    </div>
+  </div></section>
+
+  <section id="history"><div class="in">
+    <div class="tag">HISTORY</div>
+    <h3>걸어온 길</h3>
+    <ul class="steps">
+      <li><b>2026</b><span>인철 홈페이지를 열었습니다.</span></li>
+      <li><b>—</b><span>지난 이력은 곧 채웁니다.</span></li>
+    </ul>
+  </div></section>
+
+  <div class="band ph plo" id="location">
+    <div><div class="t">LOCATION</div><p>머물다 가는 작업실 · 동탄</p><a class="read" href="#contact">CONTACT</a></div>
+  </div>
+
+  <section id="contact"><div class="in">
+    <div class="tag">CONTACT</div>
+    <h3>함께 이야기해요</h3>
+    <div class="two">
+      <div class="map ph pmap" role="img" aria-label="지도 자리"></div>
+      <div>
+        <p class="lead">궁금한 점이나 같이 하고 싶은 일이 있으면 편하게 연락 주세요.</p>
+        <dl>
+          <dt>이름</dt><dd>황인철</dd>
+          <dt>메일</dt><dd id="mailText">준비 중</dd>
+          <dt>SNS</dt><dd>준비 중</dd>
+          <dt>주소</dt><dd>경기도 화성시 동탄구 능동 동탄공원로 21-39</dd>
+        </dl>
+        <a class="btn" id="mailBtn" href="#contact">연락하기</a>
+      </div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="in">
+  <a class="logo" href="#top">Hwang's Wood</a>
+  <nav aria-label="아래 메뉴">
+    <a href="#news">NEWS</a><a href="#work">WORK</a><a href="#about">ABOUT</a><a href="#history">HISTORY</a><a href="#location">LOCATION</a><a href="#contact">CONTACT</a>
+  </nav>
+  <small>© 2026 황인철. All rights reserved. · 사진: <a href="https://unsplash.com">Unsplash</a> 무료 사진</small>
+</div></footer>
+
+<script>
+{
+  // ① 슬라이드: 제목, 설명, 사진(ps1~ps4)
+  const SLIDES = [
+    ["HELLO", "안녕하세요, 황인철입니다", "ps1"],
+    ["WORK", "하는 일 — 곧 소개합니다", "ps2"],
+    ["STUDY", "배우는 것 — 기록 예정", "ps3"],
+    ["SHARE", "나누는 것 — 준비 중", "ps4"]
+  ];
+  // ② 메일 주소
+  const MAIL_TO = "inchull.hwang@gmail.com";
+
+  const box = document.getElementById("slides");
+  box.innerHTML = SLIDES.map(s => `<div class="slide ph ${s[2]}"><div><h2>${s[0]}</h2><small>${s[1]}</small></div></div>`).join("");
+  const cur = document.getElementById("cur");
+  document.getElementById("tot").textContent = SLIDES.length;
+  const idx = () => Math.round(box.scrollLeft / box.clientWidth);
+  const go = i => { i = (i + SLIDES.length) % SLIDES.length; box.scrollTo({left: i * box.clientWidth, behavior: "smooth"}); };
+  document.getElementById("prev").onclick = () => go(idx() - 1);
+  document.getElementById("next").onclick = () => go(idx() + 1);
+  box.addEventListener("scroll", () => { cur.textContent = idx() + 1; });
+  box.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(idx() + 1); if (e.key === "ArrowLeft") go(idx() - 1); });
+  let timer = matchMedia("(prefers-reduced-motion: reduce)").matches ? null : setInterval(() => go(idx() + 1), 6000);
+  box.addEventListener("pointerdown", () => { clearInterval(timer); timer = null; });
+
+  const intro = document.getElementById("intro");
+  document.getElementById("enter").onclick = () => intro.classList.add("off");
+
+  const hd = document.getElementById("hd");
+  const solid = () => hd.classList.toggle("solid", scrollY > innerHeight * 0.8);
+  addEventListener("scroll", solid); solid();
+
+  const nav = document.getElementById("nav"), burger = document.getElementById("burger");
+  burger.onclick = () => { const o = nav.classList.toggle("open"); burger.setAttribute("aria-expanded", o); };
+  nav.addEventListener("click", e => { if (e.target.tagName === "A") { nav.classList.remove("open"); burger.setAttribute("aria-expanded", false); } });
+
+  if (MAIL_TO) {
+    const b = document.getElementById("mailBtn");
+    b.href = "mailto:" + MAIL_TO;
+    document.getElementById("mailText").textContent = MAIL_TO;
+  }
+}
+</script>
+</body>
+</html>
